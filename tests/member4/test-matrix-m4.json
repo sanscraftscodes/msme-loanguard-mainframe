@@ -1,0 +1,104 @@
+{
+  "matrix_id": "M4-TEST-001",
+  "member": 4,
+  "programs_under_test": ["DPDCLS", "PROVCALC", "EWSENG", "ALRTMGR"],
+  "status_note": "M4 programs are test-interface implementations. Production policies are BLOCKED per DEC-M4-01 through DEC-M4-05. These test cases validate program behavior against supplied inputs only. They do NOT constitute a production policy sign-off.",
+  "test_cases": [
+    {
+      "id": "M4-TC-001",
+      "name": "DPD = 0 — Standard (STD) classification",
+      "program": "DPDCLS",
+      "input": {"dpd": 0, "prior_npa_cleared": "N", "business_date": "20241101"},
+      "expected_output": {"asset_class": "STD", "return_code": "00"},
+      "pass_condition": "CLASS=STD written to CPYCLAS record; RC=00"
+    },
+    {
+      "id": "M4-TC-002",
+      "name": "DPD = 1 — Still STD (1 day late, boundary)",
+      "program": "DPDCLS",
+      "input": {"dpd": 1, "prior_npa_cleared": "N", "business_date": "20241101"},
+      "expected_output": {"asset_class": "STD", "return_code": "00"},
+      "pass_condition": "CLASS=STD; DPD 1 is below SMA-0 threshold (RBI: >30 DPD)"
+    },
+    {
+      "id": "M4-TC-003",
+      "name": "DPD = 30 — Boundary: last day of STD",
+      "program": "DPDCLS",
+      "input": {"dpd": 30, "prior_npa_cleared": "N", "business_date": "20241101"},
+      "expected_output": {"asset_class": "STD", "return_code": "00"},
+      "pass_condition": "CLASS=STD at exactly 30 DPD (SMA-0 starts at 31). Confirm boundary value with DEC-M4-01."
+    },
+    {
+      "id": "M4-TC-004",
+      "name": "DPD = 31 — SMA-0 classification",
+      "program": "DPDCLS",
+      "input": {"dpd": 31, "prior_npa_cleared": "N", "business_date": "20241101"},
+      "expected_output": {"asset_class": "SMA-0", "return_code": "00"},
+      "pass_condition": "CLASS=SMA-0; DPD crosses 30-day threshold"
+    },
+    {
+      "id": "M4-TC-005",
+      "name": "DPD = 60 — SMA-1 boundary",
+      "program": "DPDCLS",
+      "input": {"dpd": 60, "prior_npa_cleared": "N", "business_date": "20241101"},
+      "expected_output": {"asset_class": "SMA-1", "return_code": "00"},
+      "pass_condition": "CLASS=SMA-1 at 60 DPD"
+    },
+    {
+      "id": "M4-TC-006",
+      "name": "DPD = 90 — SMA-2 boundary",
+      "program": "DPDCLS",
+      "input": {"dpd": 90, "prior_npa_cleared": "N", "business_date": "20241101"},
+      "expected_output": {"asset_class": "SMA-2", "return_code": "00"},
+      "pass_condition": "CLASS=SMA-2 at 90 DPD"
+    },
+    {
+      "id": "M4-TC-007",
+      "name": "DPD = 91 — NPA classification",
+      "program": "DPDCLS",
+      "input": {"dpd": 91, "prior_npa_cleared": "N", "business_date": "20241101"},
+      "expected_output": {"asset_class": "NPA", "npa_date": "20241101", "return_code": "00"},
+      "pass_condition": "CLASS=NPA; NPA_DATE set to business_date; RC=00"
+    },
+    {
+      "id": "M4-TC-008",
+      "name": "NPA hold — DPD=0 but prior_npa_cleared=N — must remain NPA",
+      "program": "DPDCLS",
+      "input": {"dpd": 0, "prior_npa_cleared": "N", "prior_class": "NPA", "business_date": "20241101"},
+      "expected_output": {"asset_class": "NPA", "return_code": "00"},
+      "pass_condition": "Account stays NPA despite DPD=0; NPA cure requires explicit clearance. Confirm cure rule with DEC-M4-01."
+    },
+    {
+      "id": "M4-TC-009",
+      "name": "PROVCALC — Secured STD loan, 0.25% provision rate",
+      "program": "PROVCALC",
+      "input": {"outstanding_principal": "1000000.00", "asset_class": "STD", "secured": "Y", "provision_rate": "0.25", "rounding_policy": "UP"},
+      "expected_output": {"provision_amount": "2500.00", "return_code": "00"},
+      "pass_condition": "Provision = 1000000 × 0.0025 = 2500.00; rounded UP as instructed"
+    },
+    {
+      "id": "M4-TC-010",
+      "name": "EWSENG — Score below GREEN threshold stays GREEN",
+      "program": "EWSENG",
+      "input": {"ews_score": 25, "green_ceiling": 40, "amber_ceiling": 70},
+      "expected_output": {"ews_band": "GREEN", "return_code": "00"},
+      "pass_condition": "Score 25 < 40 → GREEN band; no alert triggered"
+    },
+    {
+      "id": "M4-TC-011",
+      "name": "EWSENG — Score in AMBER band triggers alert creation",
+      "program": "EWSENG",
+      "input": {"ews_score": 55, "green_ceiling": 40, "amber_ceiling": 70},
+      "expected_output": {"ews_band": "AMBER", "alert_created": true, "return_code": "00"},
+      "pass_condition": "40 ≤ score 55 < 70 → AMBER; alert row written to ALRTMGR input"
+    },
+    {
+      "id": "M4-TC-012",
+      "name": "ALRTMGR — Invalid state transition rejected with S906 equivalent RC",
+      "program": "ALRTMGR",
+      "input": {"alert_id": "ALT000001", "from_state": "CLOSED", "to_state": "AMBER", "policy_allows": false},
+      "expected_output": {"return_code": "08", "error_code": "INVALID_TRANSITION"},
+      "pass_condition": "RC=08; transition CLOSED→AMBER not permitted by policy; no state update written"
+    }
+  ]
+}

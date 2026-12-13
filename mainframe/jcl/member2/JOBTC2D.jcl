@@ -1,0 +1,46 @@
+//JOBTC2D  JOB (ACCT),'TC2D JOIN ABORT',CLASS=A,MSGCLASS=X,
+//         NOTIFY=&SYSUID
+//*===================================================================*
+//* MSME LOANGUARD - TEST JOB: JOBTC2D                                *
+//* ACCEPTANCE SUITE D: JOIN INTEGRITY & STEP-ABORT BEHAVIOR          *
+//* REQUIREMENTS: I06, I07, I08, I12, MISSING INPUT RC 8 HALT         *
+//* PROGRAM: LNJOIN                                                   *
+//* INPUTS:                                                           *
+//*   VALID:    USERHLQ.LNGUARD.APPLN.VALID (500 RECORDS)              *
+//*   UWDEC:    USERHLQ.LNGUARD.TC2D.UWDEC (502 RECORDS: 500 + I06/07) *
+//*   SANCTION: USERHLQ.LNGUARD.TC2D.SANCTION (462 RECORDS: 463-I08/12)*
+//* EXPECTED:                                                         *
+//*   S01JOIN:  RC=0004, 497 JOINED, 4 EXCEPTIONS                     *
+//*   S02CONF:  RC=0000 (EXECUTED BECAUSE S01JOIN RC <= 4)            *
+//*===================================================================*
+//         SET HLQ=&SYSUID
+//         SET DSNPREF=&HLQ..LNGUARD
+//         SET LOADLIB=&HLQ..LOAD
+//*
+//S00CLN   EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD *
+  DELETE USERHLQ.LNGUARD.TEST.JOINED
+  DELETE USERHLQ.LNGUARD.TEST.JOINEXCP
+  IF MAXCC <= 8 THEN SET MAXCC = 0
+/*
+//*
+//* CASE 1: INPUT INTEGRITY & EXCEPTION LOGGING (RC 4)
+//S01JOIN  EXEC PGM=LNJOIN
+//STEPLIB  DD DSN=&LOADLIB,DISP=SHR
+//VALID    DD DSN=&DSNPREF..APPLN.VALID,DISP=SHR
+//UWDEC    DD DSN=&DSNPREF..TC2D.UWDEC,DISP=SHR
+//SANCTION DD DSN=&DSNPREF..TC2D.SANCTION,DISP=SHR
+//JOINED   DD DSN=&DSNPREF..TEST.JOINED,
+//            DISP=(NEW,CATLG,DELETE),
+//            SPACE=(TRK,(10,5),RLSE),
+//            DCB=(RECFM=FB,LRECL=600,BLKSIZE=0)
+//JOINEXCP DD DSN=&DSNPREF..TEST.JOINEXCP,
+//            DISP=(NEW,CATLG,DELETE),
+//            SPACE=(TRK,(2,1),RLSE),
+//            DCB=(RECFM=FB,LRECL=200,BLKSIZE=0)
+//SYSOUT   DD SYSOUT=*
+//*
+//* CASE 2: DEPENDENT STEP EXECUTES ONLY IF RC <= 4
+//S02CONF  EXEC PGM=IEFBR14,COND=(4,LT,S01JOIN)
+//

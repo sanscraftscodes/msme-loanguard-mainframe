@@ -1,0 +1,113 @@
+{
+  "title": "Member 3 baseline validation matrix",
+  "status": "executed_locally_with_blocked_financial_gate",
+  "execution": {
+    "runner": "tests/run-member3-member4-tests.ps1",
+    "result": "33 combined Member 3/4 assertions passed; Member 3 baseline validation passed with 0 exceptions.",
+    "baseline": {
+      "loan_records": 169,
+      "transaction_records": 172,
+      "schedule_records": 5052,
+      "disbursement_exception_records": 331
+    },
+    "blocked_cases": [
+      "M3-010: Financial reconciliation awaits approved posting semantics.",
+      "Disbursement exception interpretation awaits an approved record schema."
+    ],
+    "evidence": "data/member3/output/M3-TEST-EVIDENCE.json"
+  },
+  "input_paths": [
+    "data/member2/output/transactions/LOAN_ACCOUNT.txt",
+    "data/member2/output/transactions/LOAN_TXN.txt",
+    "data/member2/output/schedules/REPAY_SCHEDULE.txt",
+    "data/member2/output/rejects/DISB_EXCEPTIONS.txt"
+  ],
+  "cases": [
+    {
+      "id": "M3-001",
+      "name": "baseline input counts",
+      "kind": "positive",
+      "expected": "Actual file counts are measured and compared to the selected manifest; no count is hardcoded as truth."
+    },
+    {
+      "id": "M3-002",
+      "name": "missing required input",
+      "kind": "negative",
+      "expected": "Controlled nonzero result; clear error identifies missing logical input; no output promotion."
+    },
+    {
+      "id": "M3-003",
+      "name": "empty required input",
+      "kind": "negative",
+      "expected": "Explicitly handled as empty vs missing; behaviour follows approved contract."
+    },
+    {
+      "id": "M3-004",
+      "name": "duplicate loan ID",
+      "kind": "negative",
+      "expected": "Duplicate detected with loan key and reason code."
+    },
+    {
+      "id": "M3-005",
+      "name": "duplicate transaction ID",
+      "kind": "negative",
+      "expected": "Duplicate detected with transaction key and reason code."
+    },
+    {
+      "id": "M3-006",
+      "name": "orphan transaction loan ID",
+      "kind": "negative",
+      "expected": "Transaction without a matching loan master record is flagged."
+    },
+    {
+      "id": "M3-007",
+      "name": "orphan schedule loan ID",
+      "kind": "negative",
+      "expected": "Schedule without a matching loan master record is flagged."
+    },
+    {
+      "id": "M3-008",
+      "name": "duplicate loan/installment schedule key",
+      "kind": "negative",
+      "expected": "Duplicate compound key is flagged."
+    },
+    {
+      "id": "M3-009",
+      "name": "invalid date or amount",
+      "kind": "negative",
+      "expected": "Malformed data is rejected safely without abend or silent zero substitution."
+    },
+    {
+      "id": "M3-010",
+      "name": "financial reconciliation",
+      "kind": "positive_or_blocked",
+      "expected": "Totals reconcile using transaction types/statuses and accounting equation approved from actual posting semantics."
+    },
+    {
+      "id": "M3-011",
+      "name": "report count and control totals",
+      "kind": "positive",
+      "expected": "Summary input counts equal processed + rejected + explicitly excluded counts."
+    },
+    {
+      "id": "M3-012",
+      "name": "repeat run idempotency",
+      "kind": "positive",
+      "expected": "Same inputs and parameters produce same business outputs; no duplicate external side effects."
+    }
+  ],
+  "case_results": {
+    "M3-001": "PASS",
+    "M3-002": "PASS",
+    "M3-003": "PASS",
+    "M3-004": "PASS",
+    "M3-005": "PASS",
+    "M3-006": "PASS",
+    "M3-007": "PASS",
+    "M3-008": "PASS",
+    "M3-009": "PASS",
+    "M3-010": "BLOCKED",
+    "M3-011": "PASS_BASELINE_CONTROLS",
+    "M3-012": "PASS_LOCAL_OUTPUT_DETERMINISM"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lnguard/v1/loan-inquiry-response",
+  "title": "LoanInquiryResponse",
+  "description": "Mainframe loan account inquiry response. Maps exactly to 26-field LOAN_ACCOUNT pipe-delimited layout from LOAN_ACCOUNT.txt (field order authoritative).",
+  "type": "object",
+  "required": ["returnCode", "loanId"],
+  "properties": {
+    "returnCode": {
+      "type": "string",
+      "enum": ["00", "04", "08", "12"]
+    },
+    "loanId":           { "type": "string", "description": "Field 1 — LOAN_ID" },
+    "borrowerId":       { "type": "string", "description": "Field 2 — BORROWER_ID" },
+    "appId":            { "type": "string", "description": "Field 3 — APP_ID" },
+    "prodCode":         { "type": "string", "description": "Field 4 — PROD_CODE" },
+    "sanctionAmt":      { "type": "string", "description": "Field 5 — SANCTION_AMT decimal 2dp" },
+    "disbursedAmt":     { "type": "string", "description": "Field 6 — DISBURSED_AMT decimal 2dp" },
+    "outstandingPrin":  { "type": "string", "description": "Field 7 — OUTSTANDING_PRIN decimal 2dp" },
+    "overduePrin":      { "type": "string", "description": "Field 8 — OVERDUE_PRIN decimal 2dp" },
+    "overdueInt":       { "type": "string", "description": "Field 9 — OVERDUE_INT decimal 2dp" },
+    "penalDue":         { "type": "string", "description": "Field 10 — PENAL_DUE decimal 2dp" },
+    "roi":              { "type": "string", "description": "Field 11 — ROI rate percent 2dp" },
+    "tenure":           { "type": "integer", "description": "Field 12 — TENURE months" },
+    "emiAmt":           { "type": "string", "description": "Field 13 — EMI_AMT decimal 2dp" },
+    "emiDay":           { "type": "integer", "description": "Field 14 — EMI_DAY 1-31" },
+    "disbDate":         { "type": "string", "format": "date", "description": "Field 15 — DISB_DATE YYYY-MM-DD" },
+    "firstEmiDate":     { "type": "string", "format": "date", "description": "Field 16 — FIRST_EMI_DATE" },
+    "maturityDate":     { "type": "string", "format": "date", "description": "Field 17 — MATURITY_DATE" },
+    "status":           { "type": "string", "description": "Field 18 — STATUS" },
+    "secured":          { "type": "string", "enum": ["Y","N"], "description": "Field 19 — SECURED flag" },
+    "collateralVal":    { "type": "string", "description": "Field 20 — COLLATERAL_VAL decimal 2dp" },
+    "lastPaidDate":     { "type": "string", "description": "Field 21 — LAST_PAID_DATE YYYY-MM-DD or empty" },
+    "oldestDueDate":    { "type": "string", "description": "Field 22 — OLDEST_DUE_DATE YYYY-MM-DD or empty" },
+    "dpd":              { "type": "integer", "description": "Field 23 — DPD days past due" },
+    "assetClass":       { "type": "string", "description": "Field 24 — CLASS STD/SMA-0/SMA-1/SMA-2/NPA" },
+    "classDate":        { "type": "string", "description": "Field 25 — CLASS_DATE YYYY-MM-DD" },
+    "npaDate":          { "type": "string", "description": "Field 26 — NPA_DATE YYYY-MM-DD or empty" },
+    "dataMode":         {
+      "type": "string",
+      "enum": ["LIVE_CICS", "BATCH_SNAPSHOT"],
+      "description": "LIVE_CICS = Mode A real-time. BATCH_SNAPSHOT = Mode B from latest batch extract."
+    },
+    "snapshotRunId":    { "type": "string", "description": "Batch run ID for Mode B data freshness display." },
+    "snapshotAsOf":     { "type": "string", "format": "date-time", "description": "Timestamp of batch extract for Mode B." },
+    "errorMessage":     { "type": "string", "maxLength": 80 }
+  }
+}

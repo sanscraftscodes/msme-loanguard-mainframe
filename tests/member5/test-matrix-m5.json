@@ -1,0 +1,145 @@
+{
+  "matrix_id": "M5-TEST-001",
+  "member": 5,
+  "programs_under_test": ["PARMLOAD", "AUDITGEN", "RPTGEN", "CTRLCHK"],
+  "test_cases": [
+    {
+      "id": "M5-TC-001",
+      "name": "PARMLOAD same-date rerun guard — S903 abend on duplicate business date",
+      "program": "PARMLOAD",
+      "input": {"business_date": "20241101", "last_run_date_in_parm": "20241101"},
+      "expected_output": {"abend_code": "S903", "return_code": "16"},
+      "pass_condition": "Job terminates with RC=16 / S903; no BUSPARM record updated; no pipeline proceeds"
+    },
+    {
+      "id": "M5-TC-002",
+      "name": "PARMLOAD new date accepted — business date advances correctly",
+      "program": "PARMLOAD",
+      "input": {"business_date": "20241102", "last_run_date_in_parm": "20241101"},
+      "expected_output": {"return_code": "00", "busparm_updated_date": "20241102"},
+      "pass_condition": "RC=00; BUSPARM record updated with new business date; pipeline proceeds"
+    },
+    {
+      "id": "M5-TC-003",
+      "name": "CTRLCHK C1 — Loan count in LOAN_ACCOUNT matches AUDITGEN total",
+      "program": "CTRLCHK",
+      "input": {"loan_account_count": 169, "auditgen_reported_count": 169},
+      "expected_output": {"control_c1": "PASS", "return_code": "00"},
+      "pass_condition": "C1 control passes; counts equal"
+    },
+    {
+      "id": "M5-TC-004",
+      "name": "CTRLCHK C1 — Count mismatch fails control",
+      "program": "CTRLCHK",
+      "input": {"loan_account_count": 169, "auditgen_reported_count": 168},
+      "expected_output": {"control_c1": "FAIL", "return_code": "08"},
+      "pass_condition": "C1 fails; RC=08; difference of 1 detected and logged in M5CTRL output"
+    },
+    {
+      "id": "M5-TC-005",
+      "name": "CTRLCHK C2 — Balance equation: OUTSTANDING_PRIN = sum(OPEN_PRIN from schedule)",
+      "program": "CTRLCHK",
+      "input": {
+        "loan_id": "LN000000001",
+        "loan_account_outstanding": "950000.00",
+        "schedule_sum_open_prin": "950000.00"
+      },
+      "expected_output": {"control_c2": "PASS", "return_code": "00"},
+      "pass_condition": "C2 balance equation holds for this loan; no exception written"
+    },
+    {
+      "id": "M5-TC-006",
+      "name": "CTRLCHK C2 — Balance equation fails — exception written",
+      "program": "CTRLCHK",
+      "input": {
+        "loan_id": "LN000000002",
+        "loan_account_outstanding": "950000.00",
+        "schedule_sum_open_prin": "940000.00"
+      },
+      "expected_output": {"control_c2": "FAIL", "difference": "10000.00", "return_code": "08"},
+      "pass_condition": "C2 exception row written for LN000000002; difference = 10000.00"
+    },
+    {
+      "id": "M5-TC-007",
+      "name": "CTRLCHK C3 — Duplicate transaction IDs in LOAN_TXN detected",
+      "program": "CTRLCHK",
+      "input": {"loan_txn_duplicate_txn_ids": ["TXN00001","TXN00001"]},
+      "expected_output": {"control_c3": "FAIL", "duplicate_count": 1, "return_code": "08"},
+      "pass_condition": "C3 catches duplicate TXN_ID; listed in M5CTRL exception output"
+    },
+    {
+      "id": "M5-TC-008",
+      "name": "AUDITGEN — All five member audit feeds merged; row counts sum correctly",
+      "program": "AUDITGEN",
+      "input": {
+        "m1_audit_rows": 500,
+        "m2_audit_rows": 169,
+        "m3_audit_rows": 150,
+        "m4_audit_rows": 169,
+        "online_audit_rows": 25
+      },
+      "expected_output": {
+        "total_audit_rows": 1013,
+        "return_code": "00"
+      },
+      "pass_condition": "AUDITOUT row count = 500+169+150+169+25 = 1013; RC=00"
+    },
+    {
+      "id": "M5-TC-009",
+      "name": "AUDITGEN — Missing M3 audit feed (empty file) — warning RC=4, pipeline continues",
+      "program": "AUDITGEN",
+      "input": {
+        "m3_audit_rows": 0,
+        "other_feeds_populated": true
+      },
+      "expected_output": {"return_code": "04", "warning_message_in_sysprint": true},
+      "pass_condition": "RC=04 (warning); job does NOT abend; M3 count = 0 in summary; RPTGEN still runs"
+    },
+    {
+      "id": "M5-TC-010",
+      "name": "RPTGEN RPT501 — Portfolio MIS totals match LOAN_ACCOUNT aggregate",
+      "program": "RPTGEN",
+      "input": {
+        "total_loans": 169,
+        "total_outstanding": "142500000.00",
+        "std_count": 120, "sma0_count": 20, "sma1_count": 15, "sma2_count": 10, "npa_count": 4
+      },
+      "expected_output": {
+        "rpt501_total_loans": 169,
+        "rpt501_sum_outstanding": "142500000.00",
+        "class_totals_sum": 169,
+        "return_code": "00"
+      },
+      "pass_condition": "RPT501 portfolio totals match inputs; STD+SMA0+SMA1+SMA2+NPA = 169"
+    },
+    {
+      "id": "M5-TC-011",
+      "name": "Restart after failure — no duplicate audit rows on second run",
+      "program": "AUDITGEN",
+      "input": {
+        "scenario": "AUDITGEN_FAILED_MIDWAY_FIRST_RUN",
+        "partial_output_rows": 300,
+        "restart_from_checkpoint": true,
+        "m1_audit_rows": 500
+      },
+      "expected_output": {
+        "total_audit_rows": "equals full run count",
+        "duplicate_rows": 0
+      },
+      "pass_condition": "No duplicate audit events on restart; AUDITOUT has exactly the expected total; idempotency maintained"
+    },
+    {
+      "id": "M5-TC-012",
+      "name": "CTRLCHK C10 — All prior M1-M4 pipeline steps show non-fatal RC — C10 passes",
+      "program": "CTRLCHK",
+      "input": {
+        "m1_rc": 0, "m2_rc": 0, "m3_rc": 4, "m4_rc": 0, "auditgen_rc": 0, "rptgen_rc": 0
+      },
+      "expected_output": {
+        "control_c10": "PASS",
+        "note": "RC=4 on M3 is warning-only; C10 passes when all RCs <= 4"
+      },
+      "pass_condition": "C10 evaluates pipeline-wide max RC; all <=4 is PASS; >=8 anywhere is FAIL"
+    }
+  ]
+}

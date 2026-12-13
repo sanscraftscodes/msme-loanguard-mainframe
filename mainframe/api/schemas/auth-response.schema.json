@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lnguard/v1/auth-response",
+  "title": "AuthResponse",
+  "description": "Mainframe RACF authentication response from CICS LNONATH.",
+  "type": "object",
+  "required": ["returnCode", "userId", "role", "racfGroup"],
+  "properties": {
+    "returnCode": {
+      "type": "string",
+      "enum": ["00", "04", "08", "12", "16"],
+      "description": "00=OK, 04=UserNotFound, 08=BadPassword, 12=AccountRevoked, 16=SystemError"
+    },
+    "userId": {
+      "type": "string",
+      "maxLength": 8
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string",
+      "enum": ["ADMIN", "OFFICER", "COLLECTIONS", "RISK_MGR", "AUDITOR"]
+    },
+    "racfGroup": {
+      "type": "string",
+      "description": "Primary RACF security group (e.g. LNGADMIN, LNGOFFCR, LNGCLTR, LNGRISK, LNGAUDIT)"
+    },
+    "lpar": {
+      "type": "string",
+      "description": "Mainframe LPAR / System identifier"
+    },
+    "token": {
+      "type": "string",
+      "description": "Mainframe-signed session token"
+    },
+    "permissions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Specific granted capabilities (APPLY, UNDERWRITE, DISBURSE, REPAY, ALERTS, REPORTS, AUDIT, JOBS, ADMIN)"
+    },
+    "statusMessage": {
+      "type": "string"
+    }
+  }
+}

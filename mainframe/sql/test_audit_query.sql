@@ -1,0 +1,12 @@
+-- ===================================================================
+-- MSME LOANGUARD - TEST READ-ONLY QUERY AGAINST AUDIT LEDGER
+-- SUBSYSTEM: DBDG (DB2 13 FOR Z/OS)
+-- ===================================================================
+
+SELECT COUNT(*) AS AUDIT_ROW_COUNT
+FROM USERHLQ.LOANGUARD_AUDIT;
+
+SELECT AUDIT_ID, LOAN_ID, APP_ID, BORROWER_ID, EVENT_TYPE,
+       EVENT_DATE, EVENT_AMOUNT, STATUS_CODE
+FROM USERHLQ.LOANGUARD_AUDIT
+FETCH FIRST 10 ROWS ONLY;

@@ -1,0 +1,25 @@
+//GSTALLOC JOB (ACCT),'GST INPUT ALLOC',CLASS=A,MSGCLASS=X,
+//         NOTIFY=&SYSUID
+//EXP      EXPORT SYMLIST=*
+//         SET HLQ=&SYSUID
+//BEFORE   EXEC PGM=IKJEFT01,PARM='%PREJCL2'
+//SYSPROC  DD DISP=SHR,DSN=ZXP.PUBLIC.EXEC
+//SYSTSPRT DD SYSOUT=*
+//SYSTSIN  DD DUMMY
+//* Clean up existing inputs if present to allow idempotent re-allocation
+//CLEAN    EXEC PGM=IEFBR14
+//DELRAW   DD DSN=&HLQ..GSTRAWIN,
+//            DISP=(MOD,DELETE,DELETE),SPACE=(TRK,(1,1))
+//DELENR   DD DSN=&HLQ..GSTENRCH,
+//            DISP=(MOD,DELETE,DELETE),SPACE=(TRK,(1,1))
+//* Allocate fresh GST input datasets (LRECL 300 matches GSTINGST records)
+//ALLOC    EXEC PGM=IEFBR14
+//RAWIN    DD DSN=&HLQ..GSTRAWIN,
+//            DISP=(NEW,CATLG,DELETE),
+//            SPACE=(TRK,(5,2),RLSE),
+//            DCB=(DSORG=PS,RECFM=FB,LRECL=300,BLKSIZE=0)
+//ENRICH   DD DSN=&HLQ..GSTENRCH,
+//            DISP=(NEW,CATLG,DELETE),
+//            SPACE=(TRK,(5,2),RLSE),
+//            DCB=(DSORG=PS,RECFM=FB,LRECL=300,BLKSIZE=0)
+//

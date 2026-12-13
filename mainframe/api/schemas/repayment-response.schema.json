@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lnguard/v1/repayment-response",
+  "title": "RepaymentResponse",
+  "description": "Mainframe repayment posting response. All component amounts are mainframe-computed by LNONRPY/COBOL waterfall logic.",
+  "type": "object",
+  "required": ["returnCode", "transactionId", "loanId", "paymentDate", "totalPaid"],
+  "properties": {
+    "returnCode": {
+      "type": "string",
+      "enum": ["00", "04", "06", "08", "12"],
+      "description": "00=Posted OK, 04=Loan not found, 06=Idempotent duplicate, 08=Auth failed, 12=System error"
+    },
+    "transactionId": {
+      "type": "string",
+      "description": "Mainframe-assigned TXN_ID (field 1 of LOAN_TXN). Null if returnCode != 00."
+    },
+    "loanId": { "type": "string", "maxLength": 12 },
+    "paymentDate": { "type": "string", "format": "date" },
+    "totalPaid": {
+      "type": "string",
+      "description": "Decimal string, 2dp. Equals paymentAmount from request on success.",
+      "pattern": "^[0-9]{1,13}\\.[0-9]{2}$"
+    },
+    "principalComponent": {
+      "type": "string",
+      "description": "COBOL-computed principal allocation. Decimal string, 2dp.",
+      "pattern": "^[0-9]{1,13}\\.[0-9]{2}$"
+    },
+    "interestComponent": {
+      "type": "string",
+      "description": "COBOL-computed interest allocation. Decimal string, 2dp.",
+      "pattern": "^[0-9]{1,13}\\.[0-9]{2}$"
+    },
+    "penalComponent": {
+      "type": "string",
+      "description": "COBOL-computed penal charge allocation. Decimal string, 2dp.",
+      "pattern": "^[0-9]{1,13}\\.[0-9]{2}$"
+    },
+    "outstandingPrincipal": {
+      "type": "string",
+      "description": "Updated outstanding principal after this payment. Mainframe authoritative.",
+      "pattern": "^[0-9]{1,13}\\.[0-9]{2}$"
+    },
+    "runId": {
+      "type": "string",
+      "description": "Mainframe run identifier for audit correlation."
+    },
+    "errorMessage": {
+      "type": "string",
+      "description": "Human-readable error. Present only when returnCode != 00.",
+      "maxLength": 80
+    }
+  }
+}

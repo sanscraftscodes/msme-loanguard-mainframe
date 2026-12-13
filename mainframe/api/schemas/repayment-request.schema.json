@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lnguard/v1/repayment-request",
+  "title": "RepaymentRequest",
+  "description": "Client repayment posting request. The browser sends TOTAL AMOUNT ONLY. The mainframe COBOL program (LNONRPY) calculates the waterfall allocation (PENAL → INT → PRIN). The client MUST NOT send component amounts.",
+  "type": "object",
+  "required": ["loanId", "paymentAmount", "paymentDate", "payerReference"],
+  "additionalProperties": false,
+  "properties": {
+    "loanId": {
+      "type": "string",
+      "description": "Loan account identifier from LOAN_ACCOUNT.LOAN_ID (field 1)",
+      "pattern": "^[A-Z0-9]{1,12}$",
+      "maxLength": 12
+    },
+    "paymentAmount": {
+      "type": "string",
+      "description": "Total payment amount as decimal string with 2dp. Example: '25000.00'. COBOL receives as DISPLAY 9(13)V99.",
+      "pattern": "^[0-9]{1,13}\\.[0-9]{2}$"
+    },
+    "paymentDate": {
+      "type": "string",
+      "description": "Payment value date in YYYY-MM-DD format. Must not be future-dated beyond today + 1 business day.",
+      "format": "date"
+    },
+    "payerReference": {
+      "type": "string",
+      "description": "Cheque number, NEFT/RTGS UTR, or UPI reference. Used for idempotency check on the mainframe.",
+      "maxLength": 10,
+      "pattern": "^[A-Z0-9/\\-]{1,10}$"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "Client-generated UUID v4. Mainframe checks this within 60-second window to prevent double-post. Required for browser retry safety.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    }
+  }
+}

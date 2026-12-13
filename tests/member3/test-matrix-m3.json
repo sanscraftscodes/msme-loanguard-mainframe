@@ -1,0 +1,194 @@
+{
+  "matrix_id": "M3-TEST-001",
+  "member": 3,
+  "programs_under_test": ["INVNORM", "GSTRECON", "ITCRISK", "CIRCCHK"],
+  "scope_note": "M3 scope is BLOCKED pending DEC-M3-01 approval. These test cases assume the PDF-specified invoice reconciliation scope (PR vs GSTR-2B). Do not run against loan-ledger M3AUDIT.cbl variant.",
+  "status": "DRAFT_PENDING_SCOPE_APPROVAL",
+  "test_cases": [
+    {
+      "id": "M3-TC-001",
+      "name": "Exact match — PR invoice matches GSTR-2B record on all 46 key bytes",
+      "program": "GSTRECON",
+      "input": {
+        "pr_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/001","invoice_date":"20241001","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"100000.00","igst":"18000.00"},
+        "gstr2b_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/001","invoice_date":"20241001","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"100000.00","igst":"18000.00"}
+      },
+      "expected_output": {
+        "status_code": "MATCH",
+        "recon_result_written": true,
+        "exception_written": false
+      },
+      "pass_condition": "RECON_RESULT row with status=MATCH; no M3EXCP row"
+    },
+    {
+      "id": "M3-TC-002",
+      "name": "Invoice present in PR but absent in GSTR-2B (not filed by supplier)",
+      "program": "GSTRECON",
+      "input": {
+        "pr_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/002","invoice_date":"20241005","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"50000.00","igst":"9000.00"},
+        "gstr2b_record": null
+      },
+      "expected_output": {
+        "status_code": "PR_ONLY",
+        "exception_written": true,
+        "exception_type": "PR_ONLY"
+      },
+      "pass_condition": "M3EXCP row with PR_ONLY; ITC flagged as at-risk in ITCRISK"
+    },
+    {
+      "id": "M3-TC-003",
+      "name": "Invoice present in GSTR-2B but not in PR (extra credit claim risk)",
+      "program": "GSTRECON",
+      "input": {
+        "pr_record": null,
+        "gstr2b_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/003","invoice_date":"20241010","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"75000.00","igst":"13500.00"}
+      },
+      "expected_output": {
+        "status_code": "GST2B_ONLY",
+        "exception_written": true
+      },
+      "pass_condition": "M3EXCP row with GST2B_ONLY; counted in M3SUM totals"
+    },
+    {
+      "id": "M3-TC-004",
+      "name": "GSTIN format invalid in PR record — INVNORM must flag and exclude",
+      "program": "INVNORM",
+      "input": {
+        "pr_record": {"gstin":"INVALIDGSTIN123","invoice_no":"INV/2024/004","invoice_date":"20241012"}
+      },
+      "expected_output": {
+        "status_code": "INVALID_GSTIN",
+        "normalised_record_written": false,
+        "exception_written": true
+      },
+      "pass_condition": "Record excluded from sort feed; M3EXCP row with INVALID_GSTIN"
+    },
+    {
+      "id": "M3-TC-005",
+      "name": "Invoice date mismatch within 5-day boundary — probable match",
+      "program": "GSTRECON",
+      "input": {
+        "pr_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/005","invoice_date":"20241001","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"30000.00","igst":"5400.00"},
+        "gstr2b_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/005","invoice_date":"20241005","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"30000.00","igst":"5400.00"}
+      },
+      "expected_output": {
+        "status_code": "PROBABLE_MATCH",
+        "exception_written": true,
+        "exception_type": "DATE_MISMATCH_5D"
+      },
+      "pass_condition": "RECON_RESULT row with PROBABLE_MATCH; M3EXCP row with DATE_MISMATCH_5D"
+    },
+    {
+      "id": "M3-TC-006",
+      "name": "Invoice date mismatch exceeds 5 days — full mismatch, not probable",
+      "program": "GSTRECON",
+      "input": {
+        "pr_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/006","invoice_date":"20241001","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"30000.00","igst":"5400.00"},
+        "gstr2b_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/006","invoice_date":"20241010","supplier_gstin":"29AAACR5055K1Z2","taxable_value":"30000.00","igst":"5400.00"}
+      },
+      "expected_output": {
+        "status_code": "MISMATCH",
+        "exception_written": true
+      },
+      "pass_condition": "RECON_RESULT row with MISMATCH; not flagged as PROBABLE_MATCH"
+    },
+    {
+      "id": "M3-TC-007",
+      "name": "Cancelled supplier — all invoices from this supplier flagged high risk",
+      "program": "ITCRISK",
+      "input": {
+        "supplier_gstin": "29AAACR5055K1Z3",
+        "supplier_status": "CANCELLED",
+        "matched_invoices": 3,
+        "total_itc_amount": "150000.00"
+      },
+      "expected_output": {
+        "risk_flag": "HIGH",
+        "itc_at_risk_amount": "150000.00",
+        "reason_code": "SUPPLIER_CANCELLED"
+      },
+      "pass_condition": "RPT301 row with HIGH risk and SUPPLIER_CANCELLED reason"
+    },
+    {
+      "id": "M3-TC-008",
+      "name": "Circular trading detection — A→B→C→A with 10% threshold",
+      "program": "CIRCCHK",
+      "input": {
+        "transactions": [
+          {"from":"GSTIN_A","to":"GSTIN_B","amount":"100000.00"},
+          {"from":"GSTIN_B","to":"GSTIN_C","amount":"98000.00"},
+          {"from":"GSTIN_C","to":"GSTIN_A","amount":"95000.00"}
+        ],
+        "tolerance_pct": 10
+      },
+      "expected_output": {
+        "circular_flag": true,
+        "cycle_identified": ["GSTIN_A","GSTIN_B","GSTIN_C"],
+        "rpt302_row_written": true
+      },
+      "pass_condition": "RPT302 row identifying the circular chain; all amounts within 10% tolerance"
+    },
+    {
+      "id": "M3-TC-009",
+      "name": "Circular trading — amounts differ by >10% — NOT flagged as circular",
+      "program": "CIRCCHK",
+      "input": {
+        "transactions": [
+          {"from":"GSTIN_D","to":"GSTIN_E","amount":"100000.00"},
+          {"from":"GSTIN_E","to":"GSTIN_D","amount":"85000.00"}
+        ],
+        "tolerance_pct": 10
+      },
+      "expected_output": {
+        "circular_flag": false
+      },
+      "pass_condition": "No RPT302 row for this pair; difference is 15% > 10% threshold"
+    },
+    {
+      "id": "M3-TC-010",
+      "name": "Duplicate invoice number in PR (same GSTIN+InvNo twice) — INVNORM dedup",
+      "program": "INVNORM",
+      "input": {
+        "pr_records": [
+          {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/010","invoice_date":"20241015","taxable_value":"20000.00"},
+          {"gstin":"27AABCU9603R1ZX","invoice_no":"INV/2024/010","invoice_date":"20241015","taxable_value":"20000.00"}
+        ]
+      },
+      "expected_output": {
+        "normalised_records_written": 1,
+        "duplicate_exception_written": true
+      },
+      "pass_condition": "Only one normalised record in sort feed; M3EXCP row with DUPLICATE_INVOICE"
+    },
+    {
+      "id": "M3-TC-011",
+      "name": "Invoice number contains special characters — INVNORM strips / and - correctly",
+      "program": "INVNORM",
+      "input": {
+        "pr_record": {"gstin":"27AABCU9603R1ZX","invoice_no":"INV-2024/011 (REV)","invoice_date":"20241020","taxable_value":"10000.00"}
+      },
+      "expected_output": {
+        "normalised_key_prefix": "27AABCU9603R1ZXINV2024011REV"
+      },
+      "pass_condition": "46-byte key begins with stripped GSTIN then stripped invoice; no special chars"
+    },
+    {
+      "id": "M3-TC-012",
+      "name": "M3SUM totals: matched + PR_ONLY + GST2B_ONLY + MISMATCH = total records processed",
+      "program": "GSTRECON",
+      "input": {
+        "fixture": "B18_14ROW",
+        "total_pr_records": 8,
+        "total_gstr2b_records": 10
+      },
+      "expected_output": {
+        "count_match": "verify >=0",
+        "count_pr_only": "verify >=0",
+        "count_gst2b_only": "verify >=0",
+        "count_mismatch": "verify >=0",
+        "sum_equation": "count_match + count_pr_only + count_mismatch = total_pr_records"
+      },
+      "pass_condition": "M3SUM counts satisfy the balance equation; no unaccounted records"
+    }
+  ]
+}

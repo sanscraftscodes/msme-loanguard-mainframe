@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lnguard/v1/auth-request",
+  "title": "AuthRequest",
+  "description": "Mainframe RACF authentication request. The browser passes credentials to CICS LNONATH.",
+  "type": "object",
+  "required": ["userId", "password"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": {
+      "type": "string",
+      "description": "RACF User ID (1-8 alphanumeric characters, uppercase)",
+      "pattern": "^[A-Za-z0-9]{1,8}$",
+      "maxLength": 8
+    },
+    "password": {
+      "type": "string",
+      "description": "RACF Password or Passphrase",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "lpar": {
+      "type": "string",
+      "description": "Target z/OS LPAR identity (optional, defaults to primary)",
+      "maxLength": 8
+    }
+  }
+}

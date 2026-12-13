@@ -1,0 +1,58 @@
+/* REXX */
+/* ==================================================================== */
+/* MSME LOANGUARD - MEMBER 3: RECONSUM.rexx                             */
+/* VERIFIES GSTR-2B VS PURCHASE REGISTER RECONCILIATION RECORD COUNTS   */
+/* STRICTLY OPERATIONAL AUTOMATION - ZERO BUSINESS LOGIC                */
+/* ==================================================================== */
+PARSE ARG RECON_DSN
+
+IF RECON_DSN = "" THEN DO
+  SAY "ERROR: RECON_DSN PARAMETER REQUIRED"
+  EXIT 12
+END
+
+SAY "RECONSUM: AUDITING RECONCILIATION DATASET: " RECON_DSN
+
+ADDRESS TSO "ALLOC FI(RECONIN) DA(" || RECON_DSN || ") SHR"
+IF RC ^= 0 THEN DO
+  SAY "ERROR: UNABLE TO ALLOCATE " RECON_DSN " RC=" RC
+  EXIT 8
+END
+
+"EXECIO * DISKR RECONIN (STEM REC. FINIS"
+ADDRESS TSO "FREE FI(RECONIN)"
+
+TOT_ROWS = REC.0
+CNT_MATCH = 0
+CNT_VAL_MIS = 0
+CNT_PRD_MIS = 0
+CNT_MISS_2B = 0
+CNT_MISS_PR = 0
+
+DO I = 1 TO TOT_ROWS
+  LINE = REC.I
+  PARSE VAR LINE KEY "|" IDATE "|" PRD "|" PRTAX "|" PRT "|" PRITC "|" ,
+                 G2BTAX "|" G2BT "|" G2BITC "|" STATUS "|" DIFF "|" RISK "|" RCODE
+  SELECT
+    WHEN STATUS = "MATCHED"        THEN CNT_MATCH   = CNT_MATCH + 1
+    WHEN STATUS = "VAL_MISMATCH"   THEN CNT_VAL_MIS = CNT_VAL_MIS + 1
+    WHEN STATUS = "PRD_MISMATCH"   THEN CNT_PRD_MIS = CNT_PRD_MIS + 1
+    WHEN STATUS = "MISSING_IN_2B"  THEN CNT_MISS_2B = CNT_MISS_2B + 1
+    WHEN STATUS = "MISSING_IN_PR"  THEN CNT_MISS_PR = CNT_MISS_PR + 1
+    OTHERWISE NOP
+  END
+END
+
+SAY "===================================================================="
+SAY "MSME LOANGUARD - RECONSUM SUMMARY REPORT"
+SAY "===================================================================="
+SAY "TOTAL RECONCILIATION RECORDS AUDITED : " TOT_ROWS
+SAY "MATCHED RECORDS                     : " CNT_MATCH
+SAY "VALUE MISMATCHES                    : " CNT_VAL_MIS
+SAY "PERIOD MISMATCHES                   : " CNT_PRD_MIS
+SAY "MISSING IN GSTR-2B                  : " CNT_MISS_2B
+SAY "MISSING IN PURCHASE REGISTER        : " CNT_MISS_PR
+SAY "===================================================================="
+
+IF TOT_ROWS > 0 THEN EXIT 0
+ELSE EXIT 4

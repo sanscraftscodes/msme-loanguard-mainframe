@@ -1,0 +1,26 @@
+//JOBDB2D  JOB (ACCT),'DB2 TABLE DROP',CLASS=A,MSGCLASS=X,
+//         NOTIFY=&SYSUID
+//*********************************************************************
+//* MSME LOANGUARD - RELATIONAL AUDIT LEDGER TEARDOWN                 *
+//* DROPS TABLE &SYSUID..LOANGUARD_AUDIT AND ASSOCIATED INDEXES       *
+//* SUBSYSTEM: DBDG (DB2 13 FOR Z/OS)                                 *
+//* RUNNER:    DSNTEP2 / PLAN DSNTEPD1 (VENDOR.PROCLIB/DB2JCL)        *
+//* TARGET DB: &SYSUID                                                *
+//*********************************************************************
+//DDLSTEP  EXEC PGM=IKJEFT01,DYNAMNBR=20
+//STEPLIB  DD DISP=SHR,DSN=DSND10.DBDG.SDSNEXIT
+//         DD DISP=SHR,DSN=DSND10.SDSNLOAD
+//         DD DISP=SHR,DSN=DSND10.DBDG.RUNLIB.LOAD
+//SYSTSPRT DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//SYSUDUMP DD DUMMY
+//SYSTSIN  DD *
+  DSN SYSTEM(DBDG)
+  RUN PROGRAM(DSNTEP2) PLAN(DSNTEPD1) +
+      LIB('DSND10.DBDG.RUNLIB.LOAD') PARMS('/ALIGN(MID)')
+  END
+/*
+//SYSIN    DD *,SYMBOLS=JCLONLY
+  DROP TABLE &SYSUID..LOANGUARD_AUDIT;
+  COMMIT;
+/*

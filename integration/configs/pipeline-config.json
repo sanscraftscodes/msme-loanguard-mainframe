@@ -1,0 +1,39 @@
+{
+  "project_name": "MSME-LoanGuard-Integrated",
+  "version": "1.0.0",
+  "batch_business_date": "20260128",
+  "cohort": {
+    "expected_applications": 500,
+    "expected_gst_records": 6000,
+    "expected_gst_enrichment": 6000,
+    "approved_count": 169,
+    "conditional_count": 294,
+    "referred_count": 37,
+    "declined_count": 0,
+    "sanctioned_applications": 463,
+    "expected_active_installments": 5052,
+    "expected_full_installments": 13884,
+    "total_disbursed_principal": 358390000.00
+  },
+  "sanction_rules": {
+    "policy": "min(REQ_AMOUNT, ELIGIBLE_LIMIT)",
+    "date_policy": "batch_business_date",
+    "baseline_conditional_status": "N",
+    "cleared_conditional_status": "Y",
+    "eligible_decisions": ["UW_APPROVED", "UW_COND"],
+    "excluded_decisions": ["UW_REFER", "UW_DECLINED"]
+  },
+  "mainframe_datasets": {
+    "note": "Prefixes are dynamically resolved via Configure-ZoweEnvironment.ps1 / Get-ZoweEnvironment.ps1",
+    "dsn_prefix_template": "{HLQ}.LNGUARD",
+    "shared_prefix_template": "{SHARED_HLQ}.LNGUARD",
+    "app_valid_template": "{SHARED_HLQ}.LNGUARD.APPLN.VALID",
+    "uw_decision_template": "{SHARED_HLQ}.LNGUARD.UW.DECISION",
+    "sanction_template": "{SHARED_HLQ}.LNGUARD.INPUT.SANCTION",
+    "run_parm_template": "{SHARED_HLQ}.LNGUARD.RUN.PARM",
+    "repay_feed_template": "{SHARED_HLQ}.LNGUARD.INPUT.REPAY",
+    "loan_master_template": "{SHARED_HLQ}.LNGUARD.LOAN.MASTER",
+    "loan_schedule_template": "{SHARED_HLQ}.LNGUARD.LOAN.SCHEDULE",
+    "loan_txn_template": "{SHARED_HLQ}.LNGUARD.LOAN.TXN"
+  }
+}

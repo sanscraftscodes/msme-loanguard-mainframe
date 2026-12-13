@@ -1,0 +1,38 @@
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+integration/configs/user-config.json
+**/user-config.json
+.zos-config.json
+**/.zos-config.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local data, outputs, and execution evidence
+data/**
+!data/**/
+!data/**/README.md
+mainframe/test-output/
+evidence/**
+!evidence/**/
+!evidence/**/.gitkeep
+**/outputs/
+*.log
+
+# Dependencies and generated builds
+**/node_modules/
+dashboard/dist/
+**/coverage/
+*.tsbuildinfo
+
+# Personal/generated office deliverables
+*.pptx
+*.docx

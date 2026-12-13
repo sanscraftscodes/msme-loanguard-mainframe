@@ -1,0 +1,77 @@
+{
+  "title": "Member 3/4 integration acceptance matrix",
+  "status": "executed_locally_with_policy_gates",
+  "execution": {
+    "runner": "integration/scripts/run-member3-member4-local.ps1 -AsOfDate 2026-11-04",
+    "result": "PASS_WITH_BLOCKED_GATES; expected return code 4 because production policies remain unapproved.",
+    "m3_validation": "PASS; 169 loans, 172 transactions, 5,052 schedules; 0 M3 exceptions.",
+    "m3_financial_reconciliation": "BLOCKED_UNAPPROVED_TRANSACTION_SEMANTICS",
+    "m4": "169 classifications; provisions/EWS production scores/alerts blocked pending explicit policies.",
+    "m2_source_files_modified": false,
+    "z_os_jobs_submitted": false,
+    "evidence": [
+      "data/member3/output/M3-SUMMARY.json",
+      "data/member4/output/M4-SUMMARY.json",
+      "data/member4/output/M3-M4-INTEGRATION-SUMMARY.json",
+      "data/member4/output/M3-M4-TEST-EVIDENCE.json"
+    ]
+  },
+  "cases": [
+    {
+      "id": "INT-001",
+      "name": "frozen M1/M2 baseline",
+      "expected": "No existing source, input, output, config, or dataset is modified."
+    },
+    {
+      "id": "INT-002",
+      "name": "schema compatibility",
+      "expected": "M3 and M4 agree on loan ID, as-of date, amount scale, status, and schema version."
+    },
+    {
+      "id": "INT-003",
+      "name": "control total continuity",
+      "expected": "Every input record is processed, rejected, or explicitly excluded."
+    },
+    {
+      "id": "INT-004",
+      "name": "M3 exception propagation",
+      "expected": "M4 does not treat M3-invalid records as valid inputs."
+    },
+    {
+      "id": "INT-005",
+      "name": "same business date",
+      "expected": "M3/M4 output run metadata identifies the same approved as-of date."
+    },
+    {
+      "id": "INT-006",
+      "name": "missing required input",
+      "expected": "Controlled failure; no output promotion or baseline changes."
+    },
+    {
+      "id": "INT-007",
+      "name": "partial failure and restart",
+      "expected": "Restart does not duplicate alerts, transactions, or output records."
+    },
+    {
+      "id": "INT-008",
+      "name": "repeat full run",
+      "expected": "Same frozen inputs and parameters produce same business results."
+    },
+    {
+      "id": "INT-009",
+      "name": "evidence completeness",
+      "expected": "Each test has actual results, RC, job ID where applicable, and evidence path."
+    }
+  ],
+  "case_results": {
+    "INT-001": "PASS",
+    "INT-002": "PASS_LOCAL_CSV_SCHEMAS",
+    "INT-003": "PASS_BASELINE_RECORD_COUNTS",
+    "INT-004": "PASS_VALIDATED_SNAPSHOT_ONLY",
+    "INT-005": "PASS_EXPLICIT_AS_OF_DATE",
+    "INT-006": "PASS_M3_MISSING_INPUT_NEGATIVE_TEST",
+    "INT-007": "BLOCKED_ALERT_PERSISTENCE_AND_RESTART_POLICY",
+    "INT-008": "PASS_M3_M4_DETERMINISTIC_LOCAL_RERUN",
+    "INT-009": "PASS_LOCAL_EVIDENCE_NO_JES_JOB"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "title": "Member 4 policy and lifecycle test matrix",
+  "status": "partially_executed_local_with_production_policy_gates",
+  "execution": {
+    "runner": "tests/run-member3-member4-tests.ps1",
+    "result": "33 combined Member 3/4 assertions passed.",
+    "evidence": "data/member4/output/M4-TEST-EVIDENCE.json",
+    "production_gates": [
+      "No approved as-of DPD calculation or schedule-arrears derivation is available; local classification uses the supplied Member 2 DPD field.",
+      "Provision bases, doubtful-category rules, and production rounding approval remain pending; calculations were exercised only with an isolated test-only policy.",
+      "Production EWS score weights/indicators and missing-data rules remain unavailable; only banding of supplied scores is implemented.",
+      "Alert persistence and cross-run idempotency remain unspecified; transition validation was exercised with a test-only rule set.",
+      "Historical replay fixture was not supplied."
+    ]
+  },
+  "cases": [
+    {
+      "id": "M4-001",
+      "name": "DPD 0",
+      "expected": "STD"
+    },
+    {
+      "id": "M4-002",
+      "name": "DPD 1",
+      "expected": "SMA-0"
+    },
+    {
+      "id": "M4-003",
+      "name": "DPD 30",
+      "expected": "SMA-0"
+    },
+    {
+      "id": "M4-004",
+      "name": "DPD 31",
+      "expected": "SMA-1"
+    },
+    {
+      "id": "M4-005",
+      "name": "DPD 60",
+      "expected": "SMA-1"
+    },
+    {
+      "id": "M4-006",
+      "name": "DPD 61",
+      "expected": "SMA-2"
+    },
+    {
+      "id": "M4-007",
+      "name": "DPD 90",
+      "expected": "SMA-2"
+    },
+    {
+      "id": "M4-008",
+      "name": "DPD 91",
+      "expected": "NPA"
+    },
+    {
+      "id": "M4-009",
+      "name": "NPA cure without arrears clearance",
+      "expected": "Must not downgrade to STD; exact class transition awaits approved cure rule."
+    },
+    {
+      "id": "M4-010",
+      "name": "standard provision",
+      "expected": "0.25% of approved base; base and rounding must be confirmed."
+    },
+    {
+      "id": "M4-011",
+      "name": "sub-standard provision",
+      "expected": "15% plus 10% on unsecured portion; base/rounding must be confirmed."
+    },
+    {
+      "id": "M4-012",
+      "name": "doubtful provision categories",
+      "expected": "25%, 40%, or 100%; category thresholds and bases must be approved."
+    },
+    {
+      "id": "M4-013",
+      "name": "EWS score 34",
+      "expected": "GREEN"
+    },
+    {
+      "id": "M4-014",
+      "name": "EWS score 35",
+      "expected": "AMBER"
+    },
+    {
+      "id": "M4-015",
+      "name": "EWS score 59",
+      "expected": "AMBER"
+    },
+    {
+      "id": "M4-016",
+      "name": "EWS score 60",
+      "expected": "RED"
+    },
+    {
+      "id": "M4-017",
+      "name": "EWS score above 60",
+      "expected": "RED"
+    },
+    {
+      "id": "M4-018",
+      "name": "valid alert transition",
+      "expected": "Transition follows approved state machine and is audited."
+    },
+    {
+      "id": "M4-019",
+      "name": "invalid alert transition",
+      "expected": "Rejected with approved error convention; confirm S906."
+    },
+    {
+      "id": "M4-020",
+      "name": "repeated alert input",
+      "expected": "No duplicate alert side effect; persistence/idempotency rule must be approved."
+    },
+    {
+      "id": "M4-021",
+      "name": "historical replay 2026-09-30",
+      "expected": "DPD 25 / SMA-0, only when matching controlled fixture is supplied."
+    },
+    {
+      "id": "M4-022",
+      "name": "historical replay 2026-10-06",
+      "expected": "DPD 31 / SMA-1, only when matching controlled fixture is supplied."
+    },
+    {
+      "id": "M4-023",
+      "name": "historical replay 2026-11-05",
+      "expected": "DPD 61 / SMA-2, only when matching controlled fixture is supplied."
+    },
+    {
+      "id": "M4-024",
+      "name": "historical replay 2026-12-05",
+      "expected": "DPD 91 / NPA, only when matching controlled fixture is supplied."
+    }
+  ],
+  "case_results": {
+    "M4-001": "PASS",
+    "M4-002": "PASS",
+    "M4-003": "PASS",
+    "M4-004": "PASS",
+    "M4-005": "PASS",
+    "M4-006": "PASS",
+    "M4-007": "PASS",
+    "M4-008": "PASS",
+    "M4-009": "PASS_NPA_RETAINED_WITHOUT_CLEARANCE",
+    "M4-010": "BLOCKED_PRODUCTION_POLICY",
+    "M4-011": "BLOCKED_PRODUCTION_POLICY",
+    "M4-012": "BLOCKED_PRODUCTION_POLICY",
+    "M4-013": "PASS",
+    "M4-014": "PASS",
+    "M4-015": "PASS",
+    "M4-016": "PASS",
+    "M4-017": "PASS",
+    "M4-018": "PASS_CONFIGURED_TEST_POLICY",
+    "M4-019": "PASS_CONFIGURED_TEST_POLICY",
+    "M4-020": "BLOCKED_ALERT_PERSISTENCE_POLICY",
+    "M4-021": "BLOCKED_FIXTURE_MISSING",
+    "M4-022": "BLOCKED_FIXTURE_MISSING",
+    "M4-023": "BLOCKED_FIXTURE_MISSING",
+    "M4-024": "BLOCKED_FIXTURE_MISSING"
+  }
+}

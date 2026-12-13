@@ -1,0 +1,11 @@
+{
+  "zowe_user_id": "USERHLQ",
+  "shared_hlq": "USERHLQ",
+  "dsn_prefix": "USERHLQ.LNGUARD",
+  "shared_prefix": "USERHLQ.LNGUARD",
+  "load_library": "USERHLQ.LOAD",
+  "source_pds": "USERHLQ.SOURCE",
+  "rexx_pds": "USERHLQ.LNGUARD.REXX",
+  "jcl_pds": "USERHLQ.JCL",
+  "note": "Example template. Copy to user-config.json or run Configure-ZoweEnvironment.ps1. DO NOT STORE PASSWORDS OR SECRETS."
+}

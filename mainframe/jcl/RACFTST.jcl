@@ -1,0 +1,29 @@
+//RACFTST  JOB (ACCT),'RUN RACFCHK TEST',CLASS=A,MSGCLASS=X,
+//             NOTIFY=&SYSUID
+/*JOBPARM LINES=500
+//         SET HLQ=&SYSUID
+//         SET LOADLIB=&HLQ..LOAD
+//         SET TST=&HLQ..LNGUARD.M3M4.TEST
+//         SET RUNID=T261116G
+//* ====================================================================
+//* STEP 1: TEST RACF SECURITY & AUTHENTICATION CHECKER
+//* ====================================================================
+//RACFCHK  EXEC PGM=RACFCHK
+//STEPLIB  DD DISP=SHR,DSN=&LOADLIB
+//RACFIN   DD *
+USERHLQ  |LNGUARD.M3.BATCH|CTL|System owner batch run
+RISKOPS |LNGUARD.M4.BATCH|READ|Risk officer view access
+AUDITOR |LNGUARD.M5.BATCH|READ|Audit review
+HACKER01|LNGUARD.M3.BATCH|CTL|Unauthorized escalation attempt
+RISKOPS |LNGUARD.ALERTMGR|CTL|Risk officer unauthorized CTL
+/*
+//RACFOUT  DD DSN=&TST..&RUNID..RACFOUT,
+//         DISP=(NEW,CATLG,DELETE),SPACE=(TRK,(1,1),RLSE),
+//         DCB=(RECFM=FB,LRECL=512,BLKSIZE=0)
+//RACFEXCP DD DSN=&TST..&RUNID..RACFEXCP,
+//         DISP=(NEW,CATLG,DELETE),SPACE=(TRK,(1,1),RLSE),
+//         DCB=(RECFM=FB,LRECL=512,BLKSIZE=0)
+//AUDITLOG DD DSN=&TST..&RUNID..AUDITLOG,
+//         DISP=(NEW,CATLG,DELETE),SPACE=(TRK,(1,1),RLSE),
+//         DCB=(RECFM=FB,LRECL=512,BLKSIZE=0)
+//SYSOUT   DD SYSOUT=*

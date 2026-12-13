@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lnguard/v1/alert-transition-request",
+  "title": "AlertTransitionRequest",
+  "description": "Alert state transition. ALRTMGR validates against policy table on mainframe. Browser may not approve or close alerts without mainframe authorization.",
+  "type": "object",
+  "required": ["alertId", "fromState", "toState", "assignedTo"],
+  "additionalProperties": false,
+  "properties": {
+    "alertId":    { "type": "string", "maxLength": 12, "description": "Alert identifier from ALRTMGR output" },
+    "fromState":  { "type": "string", "maxLength": 2,  "description": "Current state code (must match mainframe record)" },
+    "toState":    { "type": "string", "maxLength": 2,  "description": "Target state code" },
+    "assignedTo": { "type": "string", "maxLength": 8,  "description": "RACF user ID of assignee" },
+    "remark":     { "type": "string", "maxLength": 80, "description": "Narrative for audit trail" },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "UUID v4. Mainframe checks within 60s to prevent duplicate transitions.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    }
+  }
+}

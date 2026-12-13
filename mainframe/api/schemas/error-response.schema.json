@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lnguard/v1/error-response",
+  "title": "ErrorResponse",
+  "description": "Standard error response for all CICS/batch-bridge endpoints.",
+  "type": "object",
+  "required": ["returnCode", "errorCode", "errorMessage", "requestId"],
+  "properties": {
+    "returnCode":    { "type": "string", "enum": ["04","06","08","12","16","24"] },
+    "errorCode":     { "type": "string", "maxLength": 8, "description": "Short error tag, e.g. NOT_FOUND, AUTH_FAIL, TIMEOUT" },
+    "errorMessage":  { "type": "string", "maxLength": 200, "description": "Human-readable message, safe to display" },
+    "requestId":     { "type": "string", "description": "Echo of client idempotencyKey or server-assigned UUID" },
+    "mainframeJobId":{ "type": "string", "description": "Batch run job ID for support tracing (if available)" },
+    "retryable":     { "type": "boolean", "description": "true only if the same request can be safely retried" },
+    "retryAfterSeconds": {
+      "type": "integer",
+      "description": "Seconds to wait before retrying. Only present when retryable=true."
+    }
+  }
+}
