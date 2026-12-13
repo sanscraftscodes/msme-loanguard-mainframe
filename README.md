@@ -4,6 +4,24 @@ MSME LoanGuard is a five-member IBM z/OS loan-processing project with a React an
 
 The mainframe is the intended authority for validation, underwriting, servicing, risk calculations, and persistence. CreditLens is a presentation layer; it must not be treated as a financial calculation engine or a production banking system.
 
+## Follow one account through the system
+
+```mermaid
+flowchart TD
+    A[Application and GST feeds] --> B[Underwriting]
+    B --> C[Loan servicing]
+    C --> D[Days past due and asset quality]
+    A --> E[Invoice reconciliation]
+    E --> F[Supplier risk and credit exposure]
+    D --> G[Audit and reporting]
+    F --> G
+    G --> H[CreditLens snapshot]
+```
+
+**Synthetic walkthrough.** Suppose a purchase ledger shows an invoice for INR 10,000 and the corresponding supplier record is missing. Review the invoice exception and any input tax credit at risk. Then check repayment history separately. An invoice discrepancy alone does not establish that a loan is overdue.
+
+To review the implementation, start with the [integration cases](tests/integration/member3-member4-integration-matrix.json), compare the [asset quality cases](tests/member4/test-matrix-m4.json), then inspect the [audit query](mainframe/sql/test_audit_query.sql). Use the local snapshot to demonstrate the UI without connecting to a live mainframe.
+
 ## Capabilities
 
 | Member | Area | Examples |
